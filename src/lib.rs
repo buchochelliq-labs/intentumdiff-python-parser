@@ -451,6 +451,32 @@ export!(PythonParser);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn compliance_process(source: &str) -> String {
+        PythonParser::process(source.to_string(), "python".to_string(), String::new())
+    }
+
+    fn compliance_detect(filename: &str, content: &str) -> String {
+        PythonParser::detect_language(filename.to_string(), content.to_string())
+    }
+
+    intentumdiff_plugin_sdk::plugin_compliance_tests! {
+        process: compliance_process,
+        detect_fn: compliance_detect,
+        detect_cases: [
+            ("example.py", "", "python"),
+            ("example.pyi", "", "python"),
+            ("notes.unrecognised-extension", "", ""),
+        ],
+        grammar_id: "python",
+        language_ids: ["python"],
+        samples: [
+            &PythonParser::example("python".to_string()).old,
+            &PythonParser::example("python".to_string()).new,
+        ],
+        exported_grammar_id: PythonParser::grammar_id,
+        exported_language_ids: PythonParser::language_ids,
+    }
     use crate::exports::intentdiff::plugin::parser::Guest;
     use intentumdiff_plugin_sdk::testing as t;
 
